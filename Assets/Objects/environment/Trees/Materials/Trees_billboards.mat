@@ -56,6 +56,8 @@ Material:
     - Vector1_19FBDA45: 0.5
     - _QueueControl: 0
     - _QueueOffset: 0
+    - _ScreenSpaceReflections: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
     m_Colors:
     - Color_C30C7CA3: {r: 1, g: 1, b: 1, a: 0}
   m_BuildTextureStacks: []
@@ -72,4 +74,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  version: 11
+  version: 12

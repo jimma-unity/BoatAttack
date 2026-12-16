@@ -428,6 +428,15 @@ MonoBehaviour:
   cascadeSplit2:
     m_OverrideState: 1
     m_Value: 0.467
+  cascadeBorder0:
+    m_OverrideState: 1
+    m_Value: 0.06905067
+  cascadeBorder1:
+    m_OverrideState: 1
+    m_Value: 0.05086228
+  cascadeBorder2:
+    m_OverrideState: 1
+    m_Value: 0
   lastCascadeBorder:
     m_OverrideState: 1
     m_Value: 0.2
@@ -884,7 +893,8 @@ MonoBehaviour:
     m_Value: 0
   fixedExposure:
     m_OverrideState: 1
-    m_Value: 0
+    m_Value: -1.6514962
+  m_Version: 1
 --- !u!114 &5660385484218753759
 MonoBehaviour:
   m_ObjectHideFlags: 3

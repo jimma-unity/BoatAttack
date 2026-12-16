@@ -81,6 +81,8 @@ Material:
     - Vector1_5f4b185241524942830132fc71554a33: 1
     - _QueueControl: 1
     - _QueueOffset: 0
+    - _ScreenSpaceReflectionsContributeTransparent: 1
+    - _WritesColor: 1
     m_Colors:
     - Color_7eff2e7fc27440719d0a871a39dabdd3: {r: 1, g: 1, b: 1, a: 0}
     - Vector2_65050940ec244ae3bf42db206c2dccca: {r: 0, g: 50, b: 0, a: 0}
@@ -99,4 +101,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  version: 11
+  version: 12
