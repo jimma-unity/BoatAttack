@@ -1,6 +1,7 @@
 using UnityEngine;
 using System;
 using System.Collections.Generic;
+using Unity.Scripting.LifecycleManagement;
 
 namespace LegacyUtility
 {
@@ -22,7 +23,7 @@ namespace LegacyUtility
         public static Type[] GetConcreteTypes<T>()
         {
             List<Type> types = new List<Type>();
-            foreach (var assembly in AppDomain.CurrentDomain.GetAssemblies())
+            foreach (var assembly in UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies())
             {
                 Type[] assemblyTypes = null;
 
@@ -52,6 +53,8 @@ namespace LegacyUtility
     }
 
 
+    // s_Managers is rebuilt in AutoCreateAll; kAllManagerTypes is fixed for a given code load.
+    [NoAutoStaticsCleanup]
     public abstract class Manager : MonoBehaviour
     {
         private static Dictionary<Type, Manager> s_Managers;

@@ -7,6 +7,7 @@ using UnityEngine.Rendering.Universal;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using UnityEngine.SceneManagement;
 using Random = UnityEngine.Random;
+using Unity.Scripting.LifecycleManagement;
 #if UNITY_EDITOR
 using UnityEditor.SceneManagement;
 #endif
@@ -14,6 +15,8 @@ using UnityEditor.SceneManagement;
 
 namespace BoatAttack
 {
+    // Statics are reset in ResetStatics (SubsystemRegistration), which also unhooks sceneLoaded.
+    [NoAutoStaticsCleanup]
     [ManagerDefaultPrefab(nameof(AppSettings))]
     public class AppSettings : Manager
     {
@@ -112,9 +115,6 @@ namespace BoatAttack
         private static void LevelWasLoaded(Scene scene, LoadSceneMode mode)
         {
             CleanupCameras();
-#if STATIC_EVERYTHING
-            Utility.StaticObjects();
-#endif
         }
 
         private static void CleanupCameras()
@@ -321,7 +321,10 @@ namespace BoatAttack
         }
     }
 
-    public static class ConstantData
+    // ColorPalette/_colorPaletteRaw are lazy caches that GenerateColors refills, so automatic reset is safe.
+    // partial is required: the [AutoStaticsCleanup] source generator adds its own declaration of this type.
+    [AutoStaticsCleanup]
+    public static partial class ConstantData
     {
         private static readonly string[] Levels =
         {

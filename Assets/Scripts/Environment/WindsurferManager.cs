@@ -17,8 +17,9 @@ namespace BoatAttack
         private Vector3[] _smoothPositions; // the smoothed position
         private EntityId _guid; // the objects GUID for wave height lookup
 
-        // Use this for initialization
-        private void Start()
+        // Set up in OnEnable and release in OnDisable, so a disable/enable or a script reload during Play mode
+        // frees the native array and builds it again instead of leaking it or leaving a disposed one.
+        private void OnEnable()
         {
             _guid = gameObject.GetEntityId();
 
@@ -35,7 +36,8 @@ namespace BoatAttack
 
         private void OnDisable()
         {
-            _points.Dispose();
+            if (_points.IsCreated)
+                _points.Dispose();
         }
 
         // TODO - need to validate logic here (not smooth at all in demo)

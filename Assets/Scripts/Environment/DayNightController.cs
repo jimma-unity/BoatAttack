@@ -1,11 +1,14 @@
 ﻿using UnityEngine;
 using System;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BoatAttack
 {
     /// <summary>
     /// Simple day/night system
     /// </summary>
+    // _instance is set in Awake and cleared in OnDestroy.
+    [NoAutoStaticsCleanup]
     public class DayNightController : MonoBehaviour
     {
         private static DayNightController _instance;
@@ -50,6 +53,11 @@ namespace BoatAttack
             _currentPreset = 2;
             SetTimeOfDay(_presets[_currentPreset], true);
             _prevTime = time;
+        }
+
+        private void OnDestroy()
+        {
+            if (_instance == this) _instance = null;
         }
 
         private void OnValidate()
@@ -231,6 +239,7 @@ namespace BoatAttack
 
         public static void SelectPreset(float input)
         {
+            if (!_instance) return; // no DayNightController in the scene
             _instance._currentPreset += Mathf.RoundToInt(input);
 
             _instance._currentPreset = (int)Mathf.Repeat(_instance._currentPreset, _instance._presets.Length);

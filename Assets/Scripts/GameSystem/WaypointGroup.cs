@@ -4,12 +4,15 @@ using System.Linq;
 using System.Collections.Generic;
 using Unity.Mathematics;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine.AddressableAssets;
 using UnityEngine.Serialization;
 using Random = UnityEngine.Random;
 
 namespace BoatAttack
 {
+	// Instance is set in Awake and cleared in OnDestroy.
+	[NoAutoStaticsCleanup]
 	public class WaypointGroup : MonoBehaviour
 	{
 		public int waypointGroupId = 0;
@@ -40,6 +43,11 @@ namespace BoatAttack
 		private void Awake()
 		{
 			Instance = this;
+		}
+
+		private void OnDestroy()
+		{
+			if (Instance == this) Instance = null;
 		}
 
 		public void Setup(bool reversed)

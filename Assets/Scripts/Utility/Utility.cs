@@ -8,8 +8,12 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using Unity.Cinemachine;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 using Object = UnityEngine.Object;
 
+// lastQualityLevel tracks the quality level across play sessions for the editor-side poll in UtilityScheduler.
+// It is meant to persist, and resetting it would only re-fire QualityLevelChange. QualityLevels never changes.
+[NoAutoStaticsCleanup]
 public static class Utility
 {
     public static event Action<int, int> QualityLevelChange;
@@ -27,11 +31,6 @@ public static class Utility
         lastQualityLevel = curLevel;
     }
 
-    public static int GetTrueQualityLevel()
-    {
-        return GetTrueQualityLevel(QualitySettings.GetQualityLevel());
-    }
-
     public static int GetTrueQualityLevel(int level)
     {
         return QualityLevels.IndexOf(QualitySettings.names[level]);
@@ -40,11 +39,6 @@ public static class Utility
     public static string RemoveWhitespace(string input)
     {
         return Regex.Replace(input, @"\s+", "");
-    }
-
-    public static void SafeDestroyChildren(GameObject obj)
-    {
-        SafeDestroyChildren(obj.transform);
     }
 
     public static void SafeDestroyChildren(Transform obj)
@@ -80,23 +74,6 @@ public static class Utility
 
     private static readonly List<string> QualityLevels = new List<string> {"Low", "Medium", "High"};
 
-    public static void StaticObjects()
-    {
-        // remove the noise on Cinemachine cameras
-        var cameras = GameObject.FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None);
-        foreach (var cam in cameras)
-        {
-            var comp = cam.GetComponent<CinemachineBasicMultiChannelPerlin>();
-            if(comp)
-                comp.AmplitudeGain = 0.0f;
-        }
-        // make the Cinemachine carts static
-        var carts = GameObject.FindObjectsByType<CinemachineSplineDolly>(FindObjectsSortMode.None);
-        foreach (var cart in carts)
-        {
-            cart.AutomaticDolly.Enabled = false;
-        }
-    }
 
 #if UNITY_EDITOR
     public static string GetURPPackageVersion()

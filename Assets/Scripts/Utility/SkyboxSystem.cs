@@ -1,6 +1,9 @@
 using UnityEngine;
 using UnityEngine.Rendering;
+using Unity.Scripting.LifecycleManagement;
 
+// SkyboxScale is rewritten on every camera render, and keeping the last value is harmless.
+[NoAutoStaticsCleanup]
 [ExecuteAlways]
 public class SkyboxSystem : MonoBehaviour
 {

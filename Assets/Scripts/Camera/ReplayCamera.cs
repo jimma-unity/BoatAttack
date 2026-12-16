@@ -1,10 +1,13 @@
 ﻿using System;
 using Unity.Cinemachine;
+using Unity.Scripting.LifecycleManagement;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
 namespace BoatAttack
 {
+    // Instance is set in OnEnable and cleared in OnDisable; nothing for automatic cleanup to do.
+    [NoAutoStaticsCleanup]
     public class ReplayCamera : MonoBehaviour
     {
         public static ReplayCamera Instance;
@@ -19,6 +22,11 @@ namespace BoatAttack
         {
             Instance = this;
             currentCam = clearShot.LiveChild;
+        }
+
+        private void OnDisable()
+        {
+            if (Instance == this) Instance = null;
         }
 
         private void LateUpdate()
@@ -67,7 +75,7 @@ namespace BoatAttack
 
         private void SetReplayTarget(Transform target)
         {
-            if (!clearShot && target) return;
+            if (!clearShot || !target) return;
             clearShot.Priority = 100;
             clearShot.Follow = clearShot.LookAt = _focusPoint = target;
         }

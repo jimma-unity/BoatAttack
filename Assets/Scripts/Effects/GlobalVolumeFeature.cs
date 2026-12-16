@@ -4,10 +4,15 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.RenderGraphModule;
 using UnityEngine.Rendering.Universal;
+using Unity.Scripting.LifecycleManagement;
 
 //[DisallowMultipleRendererFeature] // once not internal, this needs to be here
 public class GlobalVolumeFeature : ScriptableRendererFeature
 {
+    // volumeHolder is a HideAndDontSave GameObject that outlives play sessions. Keep the reference so it is reused.
+    // If the reference is lost anyway (e.g. a script reload resets statics), Setup adopts the existing holder
+    // instead of creating a second one.
+    [NoAutoStaticsCleanup]
     class GlobalVolumePass : ScriptableRenderPass
     {
         public VolumeProfile _baseProfile;
@@ -17,6 +22,7 @@ public class GlobalVolumeFeature : ScriptableRendererFeature
         private Volume vol;
         private Volume qualityVol;
         public static GameObject volumeHolder;
+        private const string HolderName = "[DefaultVolume]";
         
         public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)
         {
@@ -25,14 +31,27 @@ public class GlobalVolumeFeature : ScriptableRendererFeature
 
         public void Setup()
         {
-            if(volumeHolder == null)
+            if (volumeHolder == null)
+                volumeHolder = FindExistingHolder();
+
+            if (volumeHolder == null)
             {
-                volumeHolder = new GameObject("[DefaultVolume]");
+                volumeHolder = new GameObject(HolderName);
                 vol = volumeHolder.AddComponent<Volume>();
                 vol.isGlobal = true;
                 qualityVol = volumeHolder.AddComponent<Volume>();
                 qualityVol.isGlobal = true;
                 volumeHolder.hideFlags = HideFlags.HideAndDontSave;
+            }
+            else if (!vol || !qualityVol || vol.gameObject != volumeHolder)
+            {
+                // A pass recreated by Create(), or an adopted holder: pick up its Volumes.
+                var vols = volumeHolder.GetComponents<Volume>();
+                if (vols.Length >= 2)
+                {
+                    vol = vols[0];
+                    qualityVol = vols[1];
+                }
             }
 
             if (vol && _baseProfile)
@@ -44,9 +63,31 @@ public class GlobalVolumeFeature : ScriptableRendererFeature
             {
                 var index = QualitySettings.GetQualityLevel();
 
-                if(_qualityProfiles.Count >= index && _qualityProfiles[index] != null)
+                if(_qualityProfiles.Count > index && _qualityProfiles[index] != null)
                     qualityVol.sharedProfile = _qualityProfiles?[index];
             }
+        }
+
+        // GameObject.Find can't see HideAndDontSave objects, so search all objects. Keeps the first holder found
+        // and destroys any extras, so at most one set of default volumes is ever active.
+        private static GameObject FindExistingHolder()
+        {
+            GameObject found = null;
+            foreach (var go in Resources.FindObjectsOfTypeAll<GameObject>())
+            {
+                if (go.name != HolderName || go.hideFlags != HideFlags.HideAndDontSave)
+                    continue;
+                if (found == null)
+                {
+                    found = go;
+                    continue;
+                }
+                if (Application.isPlaying)
+                    Destroy(go);
+                else
+                    DestroyImmediate(go);
+            }
+            return found;
         }
     }
 
@@ -73,18 +114,6 @@ public class GlobalVolumeFeature : ScriptableRendererFeature
     // This method is called when setting up the renderer once per-camera.
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {
-        if(GlobalVolumePass.volumeHolder == null)
-        {
-            var old = GameObject.Find("[DefaultVolume]");
-            if (Application.isPlaying)
-            {
-                Destroy(old);
-            }
-            else
-            {
-                DestroyImmediate(old);
-            }
-        }
         renderer.EnqueuePass(m_ScriptablePass);
     }
 }

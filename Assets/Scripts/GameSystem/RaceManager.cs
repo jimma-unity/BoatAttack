@@ -9,9 +9,12 @@ using UnityEngine.SceneManagement;
 using BoatAttack.UI;
 using UnityEngine.Playables;
 using Random = UnityEngine.Random;
+using Unity.Scripting.LifecycleManagement;
 
 namespace BoatAttack
 {
+    // All statics are reset in RuntimeInitializeOnLoad, which also unhooks sceneLoaded and re-finds Instance.
+    [NoAutoStaticsCleanup]
     public class RaceManager : MonoBehaviour
     {
         
@@ -84,17 +87,17 @@ namespace BoatAttack
         [RuntimeInitializeOnLoadMethod]
         private static void RuntimeInitializeOnLoad()
         {
-            RaceManager[] found = FindObjectsByType<RaceManager>(FindObjectsSortMode.None);
-            if (found.Length == 0) return;
-            Debug.Assert(found.Length == 1); // Should be one and only one.
-            Instance = found[0];
-            
+            // Reset first: these must not carry over between Play mode sessions even if no RaceManager is in the scene.
             SceneManager.sceneLoaded -= Setup;
             RaceStarted = false;
             RaceData = null;
             RaceState = RaceStatus.PreRace;
             RaceTime = 0;
             raceStarted = null;
+
+            RaceManager[] found = FindObjectsByType<RaceManager>();
+            Debug.Assert(found.Length <= 1); // Should be at most one.
+            Instance = found.Length > 0 ? found[0] : null;
         }
         
         public static void BoatFinished(int player)
@@ -247,10 +250,14 @@ namespace BoatAttack
 
             if (introDirector)
             {
-                while (introDirector.state == PlayState.Playing)
+                // RaceManager survives scene loads, so this coroutine can outlive the level: if the level is
+                // unloaded during the intro, the director is destroyed and this race must not carry on.
+                while (introDirector && introDirector.state == PlayState.Playing)
                 {
                     yield return null;
                 }
+                if (!introDirector)
+                    yield break;
                 introCams.SetActive(false);
             }
 
@@ -358,6 +365,7 @@ namespace BoatAttack
         
         private static IEnumerator CreateBoats()
         {
+            Instance._boatTimes.Clear(); // a setup left over from a previous scene may have filled it
             for (int i = 0; i < RaceData.boatCount; i++)
             {
                 var boat = RaceData.boats[i]; // boat to setup
@@ -374,7 +382,7 @@ namespace BoatAttack
                 boatLoading.Result.TryGetComponent<Boat>(out var boatController);
                 boat.SetController(boatLoading.Result, boatController);
                 boatController.Setup(i + 1, boat.human, boat.livery);
-                Instance._boatTimes.Add(i, 0f);
+                Instance._boatTimes[i] = 0f;
             }
 
         }

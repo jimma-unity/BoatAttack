@@ -37,7 +37,14 @@ namespace BoatAttack
 				waterSound.time = UnityEngine.Random.Range(0f, waterSound.clip.length); // randomly start the water sound
 
             _guid = GetEntityId(); // Get the engines GUID for the buoyancy system
-            _point = new NativeArray<float3>(1, Allocator.Persistent);
+        }
+
+        // Allocate here rather than in Awake so it pairs with the Dispose in OnDisable; otherwise re-enabling
+        // the engine used a disposed array.
+        private void OnEnable()
+        {
+            if (!_point.IsCreated)
+                _point = new NativeArray<float3>(1, Allocator.Persistent);
         }
 
         private void FixedUpdate()
@@ -54,7 +61,8 @@ namespace BoatAttack
 
         private void OnDisable()
         {
-            _point.Dispose();
+            if (_point.IsCreated)
+                _point.Dispose();
         }
         
         /// <summary>

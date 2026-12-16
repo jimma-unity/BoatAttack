@@ -4,10 +4,14 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using Unity.Scripting.LifecycleManagement;
 
+// Editor-only Project Settings page: statics are UI state and cached styles, nothing Play mode needs to reset.
+[NoAutoStaticsCleanup]
 static class UniversalSettings
 {
     // Styles
+    [NoAutoStaticsCleanup]
     private static class Styles
     {
         public static GUIStyle frameBox = new GUIStyle(EditorStyles.helpBox);

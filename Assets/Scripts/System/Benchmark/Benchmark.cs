@@ -6,12 +6,15 @@ using System.Linq;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
+using Unity.Scripting.LifecycleManagement;
 #if UNITY_EDITOR
 using UnityEditor.SceneManagement;
 #endif
 
 namespace BoatAttack.Benchmark
 {
+    // All statics are reset in RuntimeInitializeOnLoad; they are only written from Start onwards.
+    [NoAutoStaticsCleanup]
     public class Benchmark : MonoBehaviour
     {
         // data
