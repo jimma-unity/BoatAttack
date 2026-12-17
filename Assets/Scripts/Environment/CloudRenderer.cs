@@ -18,13 +18,11 @@ public class CloudRenderer : MonoBehaviour
     void UnregisterDelegates()
     {
         RenderPipelineManager.beginCameraRendering -= RenderPipelineManagerOnbeginCameraRendering;
-        PlanarReflections.BeginPlanarReflections -= RenderPipelineManagerOnbeginCameraRendering;
     }
     
     private void OnEnable()
     {
         RenderPipelineManager.beginCameraRendering += RenderPipelineManagerOnbeginCameraRendering;
-        PlanarReflections.BeginPlanarReflections += RenderPipelineManagerOnbeginCameraRendering;
         
         var main = ps.main;
         particles = new NativeArray<ParticleSystem.Particle>(main.maxParticles, Allocator.Persistent);
