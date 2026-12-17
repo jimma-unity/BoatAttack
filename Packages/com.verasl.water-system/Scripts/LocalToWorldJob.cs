@@ -4,8 +4,12 @@ using Unity.Collections;
 using Unity.Jobs;
 using Unity.Burst;
 using Unity.Mathematics;
+using Unity.Scripting.LifecycleManagement;
 
-public static class LocalToWorldJob
+// Entries own Persistent NativeArrays and JobHandles; BuoyantObject.OnDisable releases them via Cleanup(), and
+// OnCodeUnloading releases any left over. Automatic reset would drop them without Complete/Dispose.
+[NoAutoStaticsCleanup]
+public static partial class LocalToWorldJob
 {
     private static readonly Dictionary<EntityId, TransformLocalToWorld> Data = new();
 
@@ -65,6 +69,13 @@ public static class LocalToWorldJob
     {
         Data[guid].Handle.Complete();
         Data[guid].Processing = false;
+    }
+
+    [OnCodeUnloading]
+    static void OnCodeUnloading()
+    {
+        foreach (var guid in new List<EntityId>(Data.Keys))
+            Cleanup(guid);
     }
 
     public static void Cleanup(EntityId guid)

@@ -187,7 +187,9 @@ namespace WaterSystem
 
         private void LateUpdate() { LocalToWorldConversion(); }
         
-        private void OnDestroy()
+        // OnEnable allocates (Init -> SetupData), so OnDisable must release. Releasing only in OnDestroy leaked
+        // the arrays on every disable/enable, including a script reload during Play mode.
+        private void OnDisable()
         {
             CleanUp();
         }
@@ -196,12 +198,13 @@ namespace WaterSystem
         {
             if (_buoyancyType == BuoyancyType.Physical || _buoyancyType == BuoyancyType.PhysicalVoxel)
             {
-                LocalToWorldJob.Cleanup(_guid);
+                LocalToWorldJob.Cleanup(_guid); // also disposes _samplePoints, which it holds as PositionsWorld
             }
-            else
+            else if (_samplePoints.IsCreated)
             {
                 _samplePoints.Dispose();
             }
+            _samplePoints = default;
         }
 
         private void LocalToWorldConversion()

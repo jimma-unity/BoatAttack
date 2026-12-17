@@ -6,9 +6,13 @@ using UnityEngine.Rendering.Universal;
 using WaterSystem.Data;
 using Object = UnityEngine.Object;
 using Random = UnityEngine.Random;
+using Unity.Scripting.LifecycleManagement;
 
 namespace WaterSystem
 {
+    // Instance is cleared at the start of each play session and set/cleared by OnEnable/OnDisable; the static
+    // readonly property IDs never change.
+    [NoAutoStaticsCleanup]
     [ExecuteAlways]
     public class Water : MonoBehaviour
     {
@@ -29,8 +33,7 @@ namespace WaterSystem
         private Texture2D _rampTexture;
         [SerializeField]
         public Wave[] _waves;
-        [SerializeField]
-        private ComputeBuffer waveBuffer;
+        private ComputeBuffer waveBuffer; // runtime-only; Unity can't serialize a ComputeBuffer
         private float _maxWaveHeight;
         private float _waveHeight;
 
@@ -56,15 +59,12 @@ namespace WaterSystem
         private static readonly int AbsorptionScatteringRamp = Shader.PropertyToID("_AbsorptionScatteringRamp");
         private static readonly int DepthCamZParams = Shader.PropertyToID("_VeraslWater_DepthCamParams");
 
-        [RuntimeInitializeOnLoadMethod]
-        private static void RuntimeInitializeOnLoad()
+        // Runs before the first scene loads, so a Water from an earlier play session (or from edit mode) isn't left
+        // behind when the first scene has none. Each Water then registers itself in OnEnable.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
         {
-            var found = FindObjectsByType<Water>(FindObjectsSortMode.None);
-            if (found.Length == 0) return;
-            Debug.Assert(found.Length == 1); // Should be one and only one.
-            Instance = found[0];
-
-            GerstnerWavesJobs.Init();
+            Instance = null;
         }
 
         private void OnEnable()
@@ -78,6 +78,13 @@ namespace WaterSystem
             Init();
             RenderPipelineManager.beginCameraRendering += BeginCameraRendering;
 
+            // Register here rather than once per play session: every scene load brings a new Water, and the
+            // buoyancy jobs must use this Water's waves (Init also clears registrations from the previous scene).
+            Debug.Assert(Instance == null || Instance == this, "More than one Water enabled", this);
+            Instance = this;
+            if (Application.isPlaying)
+                GerstnerWavesJobs.Init();
+
             if(resources == null)
             {
                 resources = Resources.Load("WaterResources") as WaterResources;
@@ -86,6 +93,8 @@ namespace WaterSystem
 
         private void OnDisable() {
             Cleanup();
+            if (Instance == this)
+                Instance = null;
         }
 
         private void OnApplicationQuit()
@@ -143,8 +152,7 @@ namespace WaterSystem
                     ShadowCastingMode.Off,
                     true,
                     null,
-                    LightProbeUsage.Off,
-                    null);
+                    LightProbeUsage.Off);
             }
         }
 

@@ -5,13 +5,18 @@ using Unity.Burst;
 using Unity.Mathematics;
 using Unity.Collections;
 using WaterSystem.Data;
+using Unity.Scripting.LifecycleManagement;
 
 namespace WaterSystem
 {
 	/// <summary>
 	/// C# Jobs system version of the Gerstner waves implementation
 	/// </summary>
-    public class GerstnerWavesJobs
+    // Statics own Persistent NativeArrays and a JobHandle: Init() (from Water.RuntimeInitializeOnLoad) resets them and
+    // Cleanup() (from Water.OnApplicationQuit, or OnCodeUnloading on a script reload) completes and disposes.
+    // Automatic reset would drop them without Dispose.
+    [NoAutoStaticsCleanup]
+    public partial class GerstnerWavesJobs
     {
         //General variables
         private static bool _firstFrame = true;
@@ -29,6 +34,10 @@ namespace WaterSystem
         
         public static void Init()
         {
+            // Release anything left from a previous Init that never got a matching Cleanup.
+            if (_waveData.IsCreated || _positions.IsCreated || _wavePos.IsCreated || _waveNormal.IsCreated)
+                Cleanup();
+
             _waterHeightHandle.Complete();
             _positionCount = 0;
             _waveCount = 0;
@@ -51,17 +60,21 @@ namespace WaterSystem
             _waveNormal = new NativeArray<float3>(4096, Allocator.Persistent);
         }
 
+        // A script reload discards these statics without OnApplicationQuit, which leaked the arrays.
+        [OnCodeUnloading]
+        static void OnCodeUnloading() => Cleanup();
+
         public static void Cleanup()
         {
             if(Debug.isDebugBuild)
                 Debug.Log("Cleaning up Gerstner Wave Jobs");
             _waterHeightHandle.Complete();
 
-            //Cleanup native arrays
-            _waveData.Dispose();
-            _positions.Dispose();
-            _wavePos.Dispose();
-            _waveNormal.Dispose();
+            //Cleanup native arrays (Init may never have run, e.g. no Water in the first scene)
+            if (_waveData.IsCreated) _waveData.Dispose();
+            if (_positions.IsCreated) _positions.Dispose();
+            if (_wavePos.IsCreated) _wavePos.Dispose();
+            if (_waveNormal.IsCreated) _waveNormal.Dispose();
             Registry.Clear();
         }
 
