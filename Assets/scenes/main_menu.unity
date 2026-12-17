@@ -688,6 +688,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: BoatRoomCameras
       objectReference: {fileID: 0}
+    - target: {fileID: 6677724033504185930, guid: 56de8e58d1a974ab880e61b104d7ef98, type: 3}
+      propertyPath: m_ExposureValue
+      value: -1.6514962
+      objectReference: {fileID: 0}
     - target: {fileID: 6677724033928456936, guid: 56de8e58d1a974ab880e61b104d7ef98, type: 3}
       propertyPath: m_Name
       value: StandardShot
