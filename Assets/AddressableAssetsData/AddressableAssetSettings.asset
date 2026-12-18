@@ -96,19 +96,19 @@ MonoBehaviour:
         m_Value: 'http://localhost/[BuildTarget]'
     m_ProfileEntryNames:
     - m_Id: 28ba4bc7b75864163846859a34a42adf
-      m_Name: RemoteBuildPath
+      m_Name: Remote.BuildPath
       m_InlineUsage: 0
     - m_Id: 5baa6669c14d34bcc9d172addd4ffac6
-      m_Name: LocalLoadPath
+      m_Name: Local.LoadPath
       m_InlineUsage: 0
     - m_Id: 7f9b679f43cd842e0a2d00c5056601f8
       m_Name: BuildTarget
       m_InlineUsage: 0
     - m_Id: a97c2753c313940f3b39c7767c006f00
-      m_Name: LocalBuildPath
+      m_Name: Local.BuildPath
       m_InlineUsage: 0
     - m_Id: db15ee1355f3d4f138b374d9a49c2974
-      m_Name: RemoteLoadPath
+      m_Name: Remote.LoadPath
       m_InlineUsage: 0
     m_ProfileVersion: 1
   m_LabelTable:

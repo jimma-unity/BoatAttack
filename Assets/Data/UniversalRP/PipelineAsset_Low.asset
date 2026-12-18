@@ -137,8 +137,8 @@ MonoBehaviour:
   m_PrefilterSoftShadowsQualityHigh: 1
   m_PrefilterSoftShadows: 0
   m_PrefilterShadowsPCSS: 1
-  m_PrefilterSoftShadowsKernelRadius: 0
-  m_PrefilterAdditionalLightSoftShadowsKernelRadius: 0
+  m_PrefilterSoftShadowsKernelRadius: 1
+  m_PrefilterAdditionalLightSoftShadowsKernelRadius: 1
   m_PrefilterScreenCoord: 1
   m_PrefilterScreenSpaceIrradiance: 1
   m_PrefilterNativeRenderPass: 1
