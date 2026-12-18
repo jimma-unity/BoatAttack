@@ -49,3 +49,5 @@ SerializedBuildInfo
 SwitchIL2CPP*
 Assets/ActualImages*
 Packages/packages-lock.json
+*.gen.props
+*.slnx
