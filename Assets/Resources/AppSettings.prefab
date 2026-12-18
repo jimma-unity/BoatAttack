@@ -11,7 +11,6 @@ GameObject:
   - component: {fileID: 3829577903138488073}
   - component: {fileID: 3829577903138488074}
   - component: {fileID: 8490184438857729681}
-  - component: {fileID: 7312333174115242941}
   - component: {fileID: 5054393478131282040}
   m_Layer: 0
   m_Name: AppSettings
@@ -56,17 +55,17 @@ MonoBehaviour:
   loadingScreen:
     m_AssetGUID: 179a2376fe443449d9046bc913164c8b
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   volumeManager:
     m_AssetGUID: d4548d51034644d21971f134c82b6a9a
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
-  consoleCanvas: {fileID: 3861368940710368685, guid: eaccf287ac783bc4485d674d5998d3ab,
-    type: 3}
+  consoleCanvas: {fileID: 3861368940710368685, guid: eaccf287ac783bc4485d674d5998d3ab, type: 3}
+  urpVersion: 
 --- !u!114 &8490184438857729681
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -91,8 +90,8 @@ MonoBehaviour:
       boatPrefab:
         m_AssetGUID: 405c4bc591de844a3a100e1538790229
         m_SubObjectName: 
-        m_SubObjectGUID: 
         m_SubObjectType: 
+        m_SubObjectGUID: 
         m_EditorAssetChanged: 0
       livery:
         primaryColor: {r: 0.8773585, g: 0.09518514, b: 0.09518514, a: 0}
@@ -102,8 +101,8 @@ MonoBehaviour:
       boatPrefab:
         m_AssetGUID: 70d78230a0527e74dabc4f14906eef98
         m_SubObjectName: 
-        m_SubObjectGUID: 
         m_SubObjectType: 
+        m_SubObjectGUID: 
         m_EditorAssetChanged: 0
       livery:
         primaryColor: {r: 0.11053756, g: 0.8679245, b: 0.17524286, a: 0}
@@ -113,8 +112,8 @@ MonoBehaviour:
       boatPrefab:
         m_AssetGUID: 405c4bc591de844a3a100e1538790229
         m_SubObjectName: 
-        m_SubObjectGUID: 
         m_SubObjectType: 
+        m_SubObjectGUID: 
         m_EditorAssetChanged: 0
       livery:
         primaryColor: {r: 0.098039225, g: 0.8980392, b: 0.8708881, a: 0}
@@ -124,8 +123,8 @@ MonoBehaviour:
       boatPrefab:
         m_AssetGUID: 70d78230a0527e74dabc4f14906eef98
         m_SubObjectName: 
-        m_SubObjectGUID: 
         m_SubObjectType: 
+        m_SubObjectGUID: 
         m_EditorAssetChanged: 0
       livery:
         primaryColor: {r: 0.1481844, g: 0.2092964, b: 0.8490566, a: 0}
@@ -134,38 +133,26 @@ MonoBehaviour:
   boats:
   - m_AssetGUID: 405c4bc591de844a3a100e1538790229
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   - m_AssetGUID: 70d78230a0527e74dabc4f14906eef98
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   raceUiPrefab:
     m_AssetGUID: 0482dcbdb79ee4d7eb43a774a90bda4e
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
   raceUiTouchPrefab:
     m_AssetGUID: c080ffd98277d4e3f97f96dedf2ec960
     m_SubObjectName: 
-    m_SubObjectGUID: 
     m_SubObjectType: 
+    m_SubObjectGUID: 
     m_EditorAssetChanged: 0
---- !u!114 &7312333174115242941
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3829577903138488069}
-  m_Enabled: 0
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 12170cf0581b249279bf9ba0eda0b212, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
 --- !u!82 &5054393478131282040
 AudioSource:
   m_ObjectHideFlags: 0
@@ -176,7 +163,7 @@ AudioSource:
   m_Enabled: 1
   serializedVersion: 4
   OutputAudioMixerGroup: {fileID: 0}
-  m_audioClip: {fileID: 8300000, guid: 643024a49360c40c0a27365c40d4d58d, type: 3}
+  m_audioClip: {fileID: 0}
   m_Resource: {fileID: 8300000, guid: 643024a49360c40c0a27365c40d4d58d, type: 3}
   m_PlayOnAwake: 1
   m_Volume: 0.5
