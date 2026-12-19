@@ -11,6 +11,9 @@ public class FocusUI : MonoBehaviour
 {
     public Color debugColor = Color.green; // Color for the debug draw
 
+    [Tooltip("Log each time this component picks a new selected UI element.")]
+    public bool logSelection;
+
     void Update()
     {
         UpdateSelectedUIElement();
@@ -31,7 +34,8 @@ public class FocusUI : MonoBehaviour
             if (upperLeftSelectable != null)
             {
                 EventSystem.current.SetSelectedGameObject(upperLeftSelectable.gameObject);
-                Debug.Log(upperLeftSelectable.gameObject.name + " is now selected.");
+                if (logSelection)
+                    Debug.Log($"{upperLeftSelectable.gameObject.name} is now selected.", upperLeftSelectable);
             }
         }
     }
