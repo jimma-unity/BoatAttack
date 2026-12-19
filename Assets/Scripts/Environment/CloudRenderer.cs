@@ -1,9 +1,6 @@
-using System.Linq;
 using Unity.Collections;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
-using Random = UnityEngine.Random;
 
 [ExecuteAlways]
 public class CloudRenderer : MonoBehaviour
@@ -56,9 +53,6 @@ public class CloudRenderer : MonoBehaviour
         
         var camPos = camera.transform.position;
         var aliveCount = ps.GetParticles(particles);
-        particles.OrderByDescending(x => Vector3.Distance(x.position, camPos));
-        
-        var scale = Vector3.zero;
 
         for (var index = 0; index < aliveCount; index++)
         {
@@ -68,12 +62,15 @@ public class CloudRenderer : MonoBehaviour
             var pos = particle.position * SkyboxSystem.SkyboxScale + camPos * (1 - SkyboxSystem.SkyboxScale);
 
             var q = Quaternion.LookRotation(particle.position - camPos);
-            Random.InitState((int)particle.randomSeed);
-            var mesh = cloudMeshes[Random.Range(0, cloudMeshes.Length)];
 
-            scale = particle.startSize3D;
-            scale.x *= Random.value > 0.5f ? 1f : -1f;
-            
+            // Pick the look from the particle's own seed. Don't use UnityEngine.Random here: seeding it
+            // on every camera render makes the rest of the game's random numbers repeat.
+            var seed = particle.randomSeed;
+            var mesh = cloudMeshes[seed % (uint)cloudMeshes.Length];
+
+            var scale = particle.startSize3D;
+            if ((seed >> 16 & 1) == 0) scale.x = -scale.x;
+
             mpbs[index].SetVector("_BA_CloudData", new Vector4(scale.x, 0f, 0f, particle.GetCurrentColor(ps).a / 255f));
             
             Graphics.DrawMesh(mesh, Matrix4x4.TRS(pos, q, scale * SkyboxSystem.SkyboxScale),
