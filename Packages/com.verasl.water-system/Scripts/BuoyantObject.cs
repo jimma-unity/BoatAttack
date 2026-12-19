@@ -254,6 +254,10 @@ namespace WaterSystem
 
             var rawBounds = VoxelBounds();
             _voxelBounds = rawBounds;
+            // The bounds and the inside test below work on the scaled collider, so p is in world-sized units.
+            // _voxels are local points (LocalToWorldJob applies localToWorldMatrix), so undo the scale here,
+            // otherwise it is applied twice and scaled objects float on points far outside their shape.
+            var scale = transform.lossyScale;
             _voxelBounds.size = RoundVector(rawBounds.size, voxelResolution);
             for (var ix = -_voxelBounds.extents.x; ix < _voxelBounds.extents.x; ix += voxelResolution)
             {
@@ -276,7 +280,7 @@ namespace WaterSystem
                             }
                         }
                         if(inside)
-                            points.Add(p);
+                            points.Add(new Vector3(p.x / scale.x, p.y / scale.y, p.z / scale.z));
 					}
 				}
             }
@@ -293,12 +297,39 @@ namespace WaterSystem
             var bounds = new Bounds();
             foreach (var nextCollider in colliders)
             {
-                var b = nextCollider.bounds;
-                b.center = Vector3.zero;
-                bounds.Encapsulate(b);
+                bounds.Encapsulate(new Bounds(Vector3.zero, LocalColliderSize(nextCollider)));
             }
             return bounds;
 		}
+
+        // Size of a collider along its own axes, with its scale applied. collider.bounds is a world-axis box, so
+        // using it made the voxel grid depend on how the object happened to be rotated when it was enabled
+        // (a boat placed at an angle lost part of its hull and sat bow-up).
+        private static Vector3 LocalColliderSize(Collider c)
+        {
+            var s = c.transform.lossyScale;
+            s = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
+            switch (c)
+            {
+                case BoxCollider box:
+                    return Vector3.Scale(box.size, s);
+                case SphereCollider sphere:
+                    return Vector3.one * (sphere.radius * 2f * Mathf.Max(s.x, Mathf.Max(s.y, s.z)));
+                case CapsuleCollider capsule:
+                {
+                    var axis = capsule.direction; // 0 = x, 1 = y, 2 = z
+                    var radiusScale = axis == 0 ? Mathf.Max(s.y, s.z) : axis == 1 ? Mathf.Max(s.x, s.z) : Mathf.Max(s.x, s.y);
+                    var diameter = capsule.radius * 2f * radiusScale;
+                    var size = Vector3.one * diameter;
+                    size[axis] = Mathf.Max(capsule.height * s[axis], diameter);
+                    return size;
+                }
+                case MeshCollider mesh when mesh.sharedMesh != null:
+                    return Vector3.Scale(mesh.sharedMesh.bounds.size, s);
+                default:
+                    return c.bounds.size;
+            }
+        }
 
         private static Vector3 RoundVector(Vector3 vec, float rounding)
 		{
@@ -340,7 +371,7 @@ namespace WaterSystem
 
                 foreach (var p in _voxels)
                 {
-                    Gizmos.DrawCube(p, new Vector3(gizmoSize, gizmoSize, gizmoSize));
+                    Gizmos.DrawCube(t.TransformPoint(p), new Vector3(gizmoSize, gizmoSize, gizmoSize));
                 }
             }
 
