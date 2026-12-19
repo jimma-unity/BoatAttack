@@ -42,6 +42,12 @@ namespace BoatAttack
             _controls.BoatControls.Disable();
         }
 
+        // InputControls creates an InputActionAsset that outlives this component unless it's disposed.
+        private void OnDestroy()
+        {
+            _controls?.Dispose();
+        }
+
         private void ResetBoat(InputAction.CallbackContext context)
         {
             controller.ResetPosition();
