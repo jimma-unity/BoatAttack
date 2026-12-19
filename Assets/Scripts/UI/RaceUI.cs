@@ -54,6 +54,9 @@ namespace BoatAttack.UI
             _totalLaps = RaceManager.GetLapCount();
             _totalPlayers = RaceManager.RaceData.boatCount;
             _timeOffset = Time.time;
+            // Totals may have changed: make the next updates redraw.
+            _shownLap = _shownPlace = _shownSpeed = int.MinValue;
+            _shownTotalMs = _shownLapMs = long.MinValue;
 
             switch (AppSettings.Instance.speedFormat)
             {
@@ -142,14 +145,24 @@ namespace BoatAttack.UI
             }
         }
 
+        // These are called every frame from Boat.Update. Only touch the text when the shown value changes,
+        // and use TMP's numeric SetText, which formats without allocating a string.
+        private int _shownLap = int.MinValue;
+        private int _shownPlace = int.MinValue;
+        private int _shownSpeed = int.MinValue;
+
         public void UpdateLapCounter(int lap)
         {
-            lapCounter.text = $"{lap}/{_totalLaps}";
+            if (lap == _shownLap) return;
+            _shownLap = lap;
+            lapCounter.SetText("{0}/{1}", lap, _totalLaps);
         }
 
         public void UpdatePlaceCounter(int place)
         {
-            positionNumber.text = $"{place}/{_totalPlayers}";
+            if (place == _shownPlace) return;
+            _shownPlace = place;
+            positionNumber.SetText("{0}/{1}", place, _totalPlayers);
         }
 
         public void UpdateSpeed(float velocity)
@@ -168,7 +181,12 @@ namespace BoatAttack.UI
 
             _smoothedSpeed = speed;
             //_smoothedSpeed = Mathf.SmoothDamp(_smoothedSpeed, speed, ref _smoothSpeedVel, 1f);
-            speedText.text = _smoothedSpeed.ToString("000");
+
+            // Same as ToString("000"): rounded half away from zero, at least three digits.
+            var shown = (int)Math.Round(_smoothedSpeed, MidpointRounding.AwayFromZero);
+            if (shown == _shownSpeed) return;
+            _shownSpeed = shown;
+            speedText.SetText("{0:000}", shown);
         }
 
         public void FinishMatch()
@@ -181,13 +199,29 @@ namespace BoatAttack.UI
             RaceManager.RestartRace();
         }
 
+        private long _shownTotalMs = long.MinValue;
+        private long _shownLapMs = long.MinValue;
+
         public void LateUpdate()
         {
             var rawTime = RaceManager.RaceTime;
-            timeTotal.text = $"time {FormatRaceTime(rawTime)}";
+            SetRaceTime(timeTotal, "time {0:00}:{1:00}.{2:000}", rawTime, ref _shownTotalMs);
 
             var l = (_boat.SplitTimes.Count > 0) ? rawTime - _boat.SplitTimes[_boat.LapCount - 1] : 0f;
-            timeLap.text = $"lap {FormatRaceTime(l)}";
+            SetRaceTime(timeLap, "lap {0:00}:{1:00}.{2:000}", l, ref _shownLapMs);
+        }
+
+        // Shows the same time as FormatRaceTime, without allocating and only when the millisecond value changes.
+        // format gets minutes, seconds and milliseconds as whole numbers; TMP drops decimals that are zero, so
+        // a single {0:00.000} for the seconds would change width.
+        private static void SetRaceTime(TMP_Text text, string format, float seconds, ref long shownMs)
+        {
+            var t = TimeSpan.FromSeconds(seconds);
+            var ms = t.Ticks / TimeSpan.TicksPerMillisecond;
+            if (ms == shownMs) return;
+            shownMs = ms;
+
+            text.SetText(format, t.Minutes, t.Seconds, t.Milliseconds);
         }
 
         public static string FormatRaceTime(float seconds)
