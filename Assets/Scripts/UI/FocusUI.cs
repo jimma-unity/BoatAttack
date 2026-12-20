@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
-using System.Collections.Generic;
 
 #if UNITY_EDITOR
 using UnityEditor;
@@ -14,6 +13,13 @@ public class FocusUI : MonoBehaviour
     [Tooltip("Log each time this component picks a new selected UI element.")]
     public bool logSelection;
 
+    // Reused by IsWithinBounds, which runs every frame.
+    private readonly Vector3[] childCorners = new Vector3[4];
+    private readonly Vector3[] parentCorners = new Vector3[4];
+
+    // Reused copy of the UI system's list of active selectables.
+    private Selectable[] selectables = new Selectable[16];
+
     void Update()
     {
         UpdateSelectedUIElement();
@@ -21,7 +27,9 @@ public class FocusUI : MonoBehaviour
 
     bool IsCurrentSelectedInvalid()
     {
-        Selectable currentSelected = EventSystem.current.currentSelectedGameObject?.GetComponent<Selectable>();
+        // Not "?.", which treats a destroyed object as valid and then throws.
+        GameObject selectedObject = EventSystem.current.currentSelectedGameObject;
+        Selectable currentSelected = selectedObject ? selectedObject.GetComponent<Selectable>() : null;
         return currentSelected == null || !currentSelected.gameObject.activeInHierarchy || !IsVisible(currentSelected);
     }
 
@@ -29,8 +37,7 @@ public class FocusUI : MonoBehaviour
     {
         if (IsCurrentSelectedInvalid())
         {
-            List<Selectable> visibleSelectables = GetVisibleSelectables();
-            Selectable upperLeftSelectable = FindUpperLeftSelectable(visibleSelectables);
+            Selectable upperLeftSelectable = FindUpperLeftSelectable();
             if (upperLeftSelectable != null)
             {
                 EventSystem.current.SetSelectedGameObject(upperLeftSelectable.gameObject);
@@ -40,35 +47,17 @@ public class FocusUI : MonoBehaviour
         }
     }
 
-    List<Selectable> GetVisibleSelectables()
+    // Fills the selectables array and returns how many entries are valid.
+    int GetActiveSelectables()
     {
-        Canvas[] allCanvases = FindObjectsByType<Canvas>();
-        List<Selectable> visibleSelectables = new List<Selectable>();
+        if (selectables.Length < Selectable.allSelectableCount)
+            selectables = new Selectable[Selectable.allSelectableCount];
 
-        foreach (Canvas canvas in allCanvases)
-        {
-            if (canvas.gameObject.activeInHierarchy == false)
-                continue;
-
-            RectTransform canvasRectTransform = canvas.GetComponent<RectTransform>();
-            Selectable[] selectables = canvas.GetComponentsInChildren<Selectable>();
-
-            foreach (Selectable selectable in selectables)
-            {
-                RectTransform selectableRectTransform = selectable.GetComponent<RectTransform>();
-                if (selectable.gameObject.activeInHierarchy && IsWithinBounds(selectableRectTransform, canvasRectTransform))
-                    visibleSelectables.Add(selectable);
-            }
-        }
-
-        return visibleSelectables;
+        return Selectable.AllSelectablesNoAlloc(selectables);
     }
 
     public bool IsWithinBounds(RectTransform child, RectTransform parent)
     {
-        Vector3[] childCorners = new Vector3[4];
-        Vector3[] parentCorners = new Vector3[4];
-
         child.GetWorldCorners(childCorners);
         parent.GetWorldCorners(parentCorners);
 
@@ -90,17 +79,22 @@ public class FocusUI : MonoBehaviour
     bool IsVisible(Selectable selectable)
     {
         RectTransform childRectTransform = selectable.GetComponent<RectTransform>();
-        RectTransform parentRectTransform = selectable.GetComponentInParent<Canvas>().GetComponent<RectTransform>();
-        return IsWithinBounds(childRectTransform, parentRectTransform);
+        Canvas canvas = selectable.GetComponentInParent<Canvas>();
+        return canvas != null && IsWithinBounds(childRectTransform, canvas.GetComponent<RectTransform>());
     }
 
-    Selectable FindUpperLeftSelectable(List<Selectable> selectables)
+    Selectable FindUpperLeftSelectable()
     {
         Selectable upperLeftSelectable = null;
         Vector2 upperLeftPosition = new Vector2(float.MaxValue, float.MinValue);
 
-        foreach (Selectable selectable in selectables)
+        int count = GetActiveSelectables();
+        for (int i = 0; i < count; i++)
         {
+            Selectable selectable = selectables[i];
+            if (!IsVisible(selectable))
+                continue;
+
             RectTransform rectTransform = selectable.GetComponent<RectTransform>();
             var canvasPoint = rectTransform.position;
             if (canvasPoint.y > upperLeftPosition.y || 
@@ -118,10 +112,11 @@ public class FocusUI : MonoBehaviour
     {
         if (!Application.isPlaying) return;
 
-        List<Selectable> visibleSelectables = GetVisibleSelectables();
-        foreach (Selectable selectable in visibleSelectables)
+        int count = GetActiveSelectables();
+        for (int i = 0; i < count; i++)
         {
-            if (selectable.gameObject.activeInHierarchy)
+            Selectable selectable = selectables[i];
+            if (IsVisible(selectable))
             {
                 RectTransform rectTransform = selectable.GetComponent<RectTransform>();
                 if (rectTransform != null)
