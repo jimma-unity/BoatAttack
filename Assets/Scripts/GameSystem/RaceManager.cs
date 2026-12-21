@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
@@ -76,7 +75,6 @@ namespace BoatAttack
         [NonSerialized] public static RaceStatus RaceState;
         public Race demoRaceData = new();
         [NonSerialized] public static float RaceTime;
-        private readonly Dictionary<int, float> _boatTimes = new();
 
         public static Action<bool> raceStarted;
 
@@ -139,7 +137,6 @@ namespace BoatAttack
             if (mode == ResetMode.ResetBoatData)
                 RaceData.boats.Clear();
             RaceTime = 0f;
-            _boatTimes.Clear();
             raceStarted = null;
         }
 
@@ -302,34 +299,46 @@ namespace BoatAttack
         {
             if (!RaceStarted) return;
 
-            int finished = RaceData.boatCount;
+            var racing = 0;
             for (var i = 0; i < RaceData.boatCount; i++)
             {
                 var boat = RaceData.boats[i].Boat;
-                if (boat.MatchComplete)
-                {
-                    _boatTimes[i] = Mathf.Infinity; // completed the race so no need to update
-                    --finished;
-                }
-                else
-                {
-                    _boatTimes[i] = boat.LapPercentage + boat.LapCount;
-                }
-            }
-            if(RaceStarted && finished == 0)
-                EndRace();
+                if (boat.MatchComplete) continue; // finished boats keep their place
 
-            var mySortedList = _boatTimes.OrderBy(d => d.Value).ToList();
-            var place = RaceData.boatCount;
-            foreach (var boat in mySortedList.Select(index => RaceData.boats[index.Key].Boat).Where(boat => !boat.MatchComplete))
+                racing++;
+                boat.Place = GetPlace(i);
+            }
+
+            if (racing == 0)
             {
-                boat.Place = place;
-                place--;
+                EndRace(); // can clear the boat list, so stop here
+                return;
             }
 
             RaceTime += Time.deltaTime;
         }
-        
+
+        // 1 + the number of boats ahead. On a tie, the boat later in the list counts as ahead.
+        private static int GetPlace(int index)
+        {
+            var progress = GetProgress(index);
+            var place = 1;
+            for (var i = 0; i < RaceData.boatCount; i++)
+            {
+                if (i == index) continue;
+                var other = GetProgress(i);
+                if (other > progress || (other == progress && i > index)) place++;
+            }
+            return place;
+        }
+
+        // Laps completed plus the fraction of the current one; finished boats are ahead of everyone still racing.
+        private static float GetProgress(int index)
+        {
+            var boat = RaceData.boats[index].Boat;
+            return boat.MatchComplete ? Mathf.Infinity : boat.LapPercentage + boat.LapCount;
+        }
+
         #region Utilities
 
         public static void LoadGame()
@@ -365,7 +374,6 @@ namespace BoatAttack
         
         private static IEnumerator CreateBoats()
         {
-            Instance._boatTimes.Clear(); // a setup left over from a previous scene may have filled it
             for (int i = 0; i < RaceData.boatCount; i++)
             {
                 var boat = RaceData.boats[i]; // boat to setup
@@ -382,7 +390,6 @@ namespace BoatAttack
                 boatLoading.Result.TryGetComponent<Boat>(out var boatController);
                 boat.SetController(boatLoading.Result, boatController);
                 boatController.Setup(i + 1, boat.human, boat.livery);
-                Instance._boatTimes[i] = 0f;
             }
 
         }
