@@ -157,12 +157,24 @@ namespace BoatAttack
 
 		public Waypoint GetClosestWaypoint(Vector3 point)
 		{
-			return WPs.OrderBy(wp => Vector3.Distance(point, wp.point)).ToArray()[0];
+			// Runs per boat, per frame, so avoid sorting (LINQ allocates).
+			var closest = WPs[0];
+			var closestDistance = Mathf.Infinity;
+			foreach (var wp in WPs)
+			{
+				var distance = Vector3.Distance(point, wp.point);
+				if (distance < closestDistance)
+				{
+					closest = wp;
+					closestDistance = distance;
+				}
+			}
+			return closest;
 		}
 
 		public float GetPercentageAroundTrack(Vector3 point)
 		{
-			var closestPoint = GetClosestPointOnPath(point, out Tuple<WaypointGroup.Waypoint, WaypointGroup.Waypoint> wps);
+			var closestPoint = GetClosestPointOnPath(point, out var wps);
 			var looped = wps.Item2.normalizedDistance <= 0;
 			var segmentPercentage = (looped ? 1f : wps.Item2.normalizedDistance) - wps.Item1.normalizedDistance;
 			var segmentDistance = length * segmentPercentage;
@@ -170,7 +182,7 @@ namespace BoatAttack
 			return Mathf.Lerp(wps.Item1.normalizedDistance, (looped ? 1f : wps.Item2.normalizedDistance), positionSegmentPercentage);
 		}
 
-		public Vector3 GetClosestPointOnPath(Vector3 point, out Tuple<Waypoint, Waypoint> wpIndices)
+		public Vector3 GetClosestPointOnPath(Vector3 point, out (Waypoint, Waypoint) wpIndices)
 		{
 			var closest = GetClosestWaypoint(point);
 			var next = GetNextWaypoint(closest);
@@ -181,7 +193,7 @@ namespace BoatAttack
 
 			var nextIsClosest = Vector3.Distance(point, nextLine) < Vector3.Distance(point, prevLine);
 
-			wpIndices = new Tuple<Waypoint, Waypoint>(nextIsClosest ? closest : previous, nextIsClosest ? next : closest);
+			wpIndices = nextIsClosest ? (closest, next) : (previous, closest);
 
 			return nextIsClosest ? nextLine : prevLine;
 		}
