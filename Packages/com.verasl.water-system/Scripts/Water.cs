@@ -230,7 +230,9 @@ namespace WaterSystem
 
         private void LateUpdate()
         {
-            TryPendingDepthCapture();
+            // Only while a capture is waiting: the unsubscribe in StopPollingDepthCapture allocates a delegate.
+            if (_depthCapturePending)
+                TryPendingDepthCapture();
             GerstnerWavesJobs.UpdateHeights();
         }
 
