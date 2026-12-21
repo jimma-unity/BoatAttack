@@ -1,5 +1,4 @@
-﻿using System;
-using BoatAttack;
+﻿using BoatAttack;
 using UnityEngine;
 
 public class WaypointTest : MonoBehaviour
@@ -21,7 +20,7 @@ public class WaypointTest : MonoBehaviour
         Gizmos.DrawLine(position, closestWp.point);
         Gizmos.color = Color.red;
         var closestPoint =
-            wpGroup.GetClosestPointOnPath(position, out Tuple<WaypointGroup.Waypoint, WaypointGroup.Waypoint> wps);
+            wpGroup.GetClosestPointOnPath(position, out var wps);
         Gizmos.DrawLine(position, closestPoint);
 
         var loop = wps.Item2.normalizedDistance <= 0;
